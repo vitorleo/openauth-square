@@ -30,10 +30,43 @@ export default {
       url.pathname = "/authorize";
       return Response.redirect(url.toString());
     } else if (url.pathname === "/callback") {
-      return Response.json({
-        message: "OAuth flow complete!",
-        params: Object.fromEntries(url.searchParams.entries()),
-      });
+		 const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+  
+  if (code && state) {
+    const appUrl = `squaredonateapp://oauth?code=${code}&state=${state}`;
+    
+    return new Response(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta http-equiv="refresh" content="0;url=${appUrl}">
+          <title>Authorization Successful</title>
+        </head>
+        <body>
+          <h2>Authorization Successful!</h2>
+          <p>Redirecting back to app...</p>
+          <p>If not redirected, <a href="${appUrl}">click here</a>.</p>
+          <script>
+            window.location.href = "${appUrl}";
+          </script>
+        </body>
+      </html>
+    `, {
+      headers: {
+        'Content-Type': 'text/html',
+      },
+    });
+  }
+  
+  return new Response('Invalid OAuth callback', { status: 400 });
+
+
+		
+      // return Response.json({
+      //   message: "OAuth flow complete!",
+      //   params: Object.fromEntries(url.searchParams.entries()),
+      // });
     }
 
     // The real OpenAuth server code starts here:
